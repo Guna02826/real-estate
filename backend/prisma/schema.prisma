@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  refreshToken String?
+  properties   Property[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Property {
+  id            String    @id @default(cuid())
+  title         String
+  description   String
+  property_type String
+  city          String
+  price         Float
+  bedrooms      Int?
+  image_url     String?
+  owner_id      String
+  owner         User      @relation(fields: [owner_id], references: [id], onDelete: Cascade)
+  inquiries     Inquiry[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([city, property_type, price])
+}
+
+model Inquiry {
+  id           String   @id @default(cuid())
+  property_id  String
+  property     Property @relation(fields: [property_id], references: [id], onDelete: Cascade)
+  sender_email String
+  sender_name  String
+  message      String
+  createdAt    DateTime @default(now())
+
+  @@unique([property_id, sender_email])
+}
